@@ -285,7 +285,13 @@ wxl::async::task<> App::open(std::filesystem::path path) {
     } catch (std::exception const& failure) {
         // Разговор с читателем, а не запись в лог: он только что выбрал этот
         // файл и вправе узнать, что с ним не так.
-        u16_text const reason = unicode::assume_valid(failure.what()).to_utf16();
+        //
+        // Текст исключения — чужой: std::system_error из FB3 берёт его у
+        // стандартной библиотеки, и если английского текста для кода у неё
+        // нет, он приходит в кодовой странице ANSI, а не в UTF-8. Сломанное
+        // место показывается знаком замены: сообщение должно дойти при любом
+        // тексте.
+        u16_text const reason = unicode::repaired(failure.what()).to_utf16();
         notices_.post({L"Не удалось открыть книгу",
                        path.wstring() + L"\n\n" + std::wstring(reason.wchars())});
         co_return;
@@ -424,6 +430,12 @@ wxl::async::task<> App::fillProgress() {
         if (card->entry.characterCount == 0) continue;   // не открывалась — и читать нечего
 
         const BookState state = co_await ws_.readState(card->entry.guid, stop.token());
+
+        // Чтение, успевшее кончиться, отвечает состоянием и под отменой,
+        // пришедшей на обратном пути; её сценарий спрашивает сам: отменяет его
+        // выход, и карточке закрываемого окна показывать прогресс уже незачем.
+        stop.token().throw_if_stop_requested();
+
         card->showState(state);
     }
 }

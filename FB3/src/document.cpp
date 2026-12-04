@@ -177,9 +177,17 @@ struct Document::Impl {
             // теперь — его противоречие самому себе, а не ответ о файле.
             const std::optional<PackagePart> source =
                 package.partByRelationshipId(bodyPart, part.relationshipId);
-            if (!source)
-                wxl::core::abort(std::format("FB3: связь картинки {} разрешилась при разборе, а теперь — нет",
-                                             part.relationshipId.chars()));
+            //
+            // Слова остановки — без выделения: строка, собранная здесь, сама
+            // могла бы не выделиться, и вместо остановки с причиной из чтения
+            // картинки ушло бы исключение, которое вызывающий принял бы за
+            // испорченный файл. Id связи — строкой wxl как есть, за ним
+            // остановка с постоянными словами.
+            if (!source) {
+                wxl::core::report(part.relationshipId.chars());
+                wxl::core::abort("FB3: связь картинки, чей Id строкой выше, разрешилась при разборе, "
+                                 "а теперь — нет");
+            }
 
             part.bytes = package.readPart(*source);
         }
