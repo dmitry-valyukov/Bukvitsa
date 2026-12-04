@@ -2,8 +2,8 @@
 # вызовами абстрактного tex::Graphics2D. Взято ядро без каталога platform/ —
 # три статические фабрики (Font::create, Font::_create, TextLayout::create)
 # и сам Graphics2D реализует Typography поверх DirectWrite и Direct2D, см.
-# Typography/src/formula.cpp. Какой срез взят и почему без vcpkg — README.md
-# рядом.
+# Typography/src/formula.cpp. Какой срез взят и почему он лежит в дереве —
+# README.md рядом.
 #
 # После удаления platform/ и samples/ ядро — это все .cpp поддерева целиком,
 # поэтому GLOB здесь безопасен: состав меняется только новым вендорингом.
@@ -15,20 +15,23 @@ add_library(microtex STATIC
     tinyxml2/tinyxml2.cpp
 )
 
-# SYSTEM: заголовки чужие, и их предупреждения в потребителях (/W4 у кода
+# SYSTEM: заголовки чужие, и их предупреждения в потребителях (/W3 у кода
 # Буквицы) — не наши; MSVC получает их через /external:I с /external:W0.
 target_include_directories(microtex SYSTEM PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/MicroTeX/src")
 target_include_directories(microtex PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tinyxml2")
 
 # C++17 — родной стандарт MicroTeX под MSVC; двадцать третий всего дерева ему
-# не нужен, а BMI это не касается — модулей у него нет.
+# не нужен. Модулей и импортов у него нет, поэтому сканирование на импорты,
+# которое корневой CMakeLists включает на всё дерево, здесь выключено: искать в
+# нём нечего, и модуль `std` этой цели не нужен.
 set_target_properties(microtex PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED ON
+    CXX_SCAN_FOR_MODULES OFF
 )
 
 # Чужой код с чужими предупреждениями: они не адресованы этой сборке, как и
-# предупреждения wxl (см. корневой CMakeLists про /W4).
+# предупреждения wxl (см. корневой CMakeLists про /W3).
 if(MSVC)
     target_compile_options(microtex PRIVATE /w)
 endif()

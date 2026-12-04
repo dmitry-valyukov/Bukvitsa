@@ -1,0 +1,22 @@
+{
+    "name": "reader",
+    "description": "Профиль читалки Буквицы: rich wxl и то, что читалка зовёт сверх него. Из rich читалка берёт компоненты dsl, controls (Card), composition (CompositionWindow, DrawingSurface, ThemeBrush) и компоненты base, automationName — из elements. Сверх rich: dialogs — ShowDialog, которым показываются сообщения (notices.cpp); items — itemContainerStyle списков полки и вкладок панели (library_screen.cpp, reader_panel.cpp).",
+    "extends": [
+        "rich"
+    ],
+
+    "components": [
+        "dialogs",
+        "items"
+    ],
+
+    "types": {
+        "Microsoft.UI.Xaml.Media.Imaging.BitmapImage": {
+            "comment": "Обложка книги на полке (library_screen.cpp): картинка по адресу файла, раскодированная под высоту карточки.",
+            "members": [
+                "UriSource",
+                "DecodePixelHeight"
+            ]
+        }
+    }
+}
