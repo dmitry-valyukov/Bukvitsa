@@ -75,7 +75,6 @@ namespace bukvitsa::reader {
 /// `make_refcounted<App>()`; нигде не передаётся по значению, поля хранят
 /// голый `this` — сильная ссылка из своего же поля была бы кольцом.
 class App final : public sta_refcounted,
-                  private noncopyable,
                   private StartScreen::Actions,
                   private LibraryScreen::Actions,
                   private BookPresenter::Actions,
