@@ -6,7 +6,7 @@
         "type": "Direct",
         "requested": "[0.1.0.93, )",
         "resolved": "0.1.0.93",
-        "contentHash": "sFnOGQUvMb+ga9Pg6mv3QJAdpXmydfW2ASUOT7SXnYR9PGpsl21XOVBVd/t4GMyRJiL0459ru/P0Z5u1SlmwhQ==",
+        "contentHash": "+nvv+ekOekjhXuPniV6vkv7Usnu2LsOafNMgoLlRFuVY2fdyVoaPcIeVIHLRGVuMLBo29YRY8ezqw1GkMoC7hg==",
         "dependencies": {
           "Microsoft.Graphics.Win2D": "1.4.0",
           "Microsoft.Web.WebView2": "1.0.4314.35",
