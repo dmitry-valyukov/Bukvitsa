@@ -631,9 +631,22 @@ const ImagePart* Document::image(std::uint32_t index) const {
 }
 
 std::string Document::takeImageBytes(std::uint32_t index) {
-    if (index >= impl_->images.size())
-        wxl::core::abort(std::format("FB3: takeImageBytes({}) — картинок в книге {}", index,
-                                     impl_->images.size()));
+    // Слова остановки — без выделения, как в loadImage: строка, собранная
+    // здесь, сама могла бы не выделиться, и вместо остановки с причиной ушло
+    // бы исключение. Номер и число картинок — цифрами из буфера на стеке,
+    // каждое строкой wxl, за ними остановка с постоянными словами.
+    if (index >= impl_->images.size()) {
+        const auto reportNumber = [](std::size_t number) {
+            // Цифр у size_t не больше digits10 + 1, так что to_chars не откажет.
+            std::array<char, std::numeric_limits<std::size_t>::digits10 + 1> digits;
+            const auto written = std::to_chars(digits.data(), digits.data() + digits.size(), number);
+            wxl::core::report(std::string_view(digits.data(), written.ptr));
+        };
+        reportNumber(index);
+        reportNumber(impl_->images.size());
+        wxl::core::abort("FB3: takeImageBytes: номер картинки (двумя строками выше) не меньше "
+                         "числа картинок в книге (строкой выше)");
+    }
 
     // exchange, а не move: что строка после перемещения пуста, стандарт не
     // обещает, а части обещано, что байтов у неё больше нет.
