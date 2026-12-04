@@ -430,6 +430,12 @@ wxl::async::task<> App::fillProgress() {
         if (card->entry.characterCount == 0) continue;   // не открывалась — и читать нечего
 
         const BookState state = co_await ws_.readState(card->entry.guid, stop.token());
+
+        // Чтение, успевшее кончиться, отвечает состоянием и под отменой,
+        // пришедшей на обратном пути; её сценарий спрашивает сам: отменяет его
+        // выход, и карточке закрываемого окна показывать прогресс уже незачем.
+        stop.token().throw_if_stop_requested();
+
         card->showState(state);
     }
 }
